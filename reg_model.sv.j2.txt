@@ -1,0 +1,28 @@
+
+{% for reg in registers %}
+class ral_reg_{{ reg.name }} extends uvm_reg;
+  `uvm_object_utils(ral_reg_{{ reg.name }})
+
+  {% for field in reg.fields %}
+  rand uvm_reg_field {{ field.name }};
+  {% end endfor %}
+
+  function new(string name = "ral_reg_{{ reg.name }}");
+    super.new(name, 32, UVM_NO_COVERAGE);
+  endfunction: new
+
+  virtual function void build();
+    {% for field in reg.fields %}
+    this.{{ field.name }} = uvm_reg_field::type_id::create("{{ field.name }}");
+    this.{{ field.name }}.configure(this, 
+        /*size*/ , 
+        /*lsb*/  , 
+        "{{ field.access }}", 
+        0, 
+        'h{{ field.reset }}, 
+        1, 1, 0);
+    {% endfor %}
+  endfunction: build
+endclass : ral_reg_{{ reg.name }}
+
+{% endfor %}
